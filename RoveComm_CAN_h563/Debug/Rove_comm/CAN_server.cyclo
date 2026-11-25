@@ -1,0 +1,3 @@
+../Rove_comm/CAN_server.c:6:6:RC_CAN_init	5
+../Rove_comm/CAN_server.c:42:6:RC_CAN_send	2
+../Rove_comm/CAN_server.c:62:6:RC_CAN_Receive	3
