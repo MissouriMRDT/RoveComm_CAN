@@ -70,6 +70,11 @@ void RC_CAN_Receive(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs){
 		if(rx_ID.header.data_ID==7){
 			pingcount++;
 			 HAL_GPIO_TogglePin(LED_Red_GPIO_Port, LED_Red_Pin);
+			 CAN_ID_h hdr8 = {.raw =0};
+			 hdr8.header.src =2;
+			 hdr8.header.dest =1;
+			 hdr8.header.data_ID =8;
+			 RC_CAN_send(hfdcan, hdr8);
 		}
 
 	}
