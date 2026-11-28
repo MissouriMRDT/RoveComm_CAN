@@ -1,7 +1,7 @@
 #include "CAN_server.h"
 #include "main.h"
 
-volatile uint32_t pingcount =0;
+volatile CAN_payload_h data_v;
 
 void RC_CAN_init(FDCAN_HandleTypeDef *hfdcan1, uint8_t ID){
 
@@ -61,20 +61,21 @@ void RC_CAN_send(FDCAN_HandleTypeDef *hfdcan1,CAN_ID_h header){
 
 void RC_CAN_Receive(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs){
 	FDCAN_RxHeaderTypeDef rx_header;
-	uint8_t data[8];// temp add payload union here
+	CAN_payload_h data;// temp add payload union here
 
-	if(HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, &rx_header, data) ==HAL_OK){
+	if(HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, &rx_header, data.from_uint8) ==HAL_OK){
 		CAN_ID_h rx_ID;
 		rx_ID.raw=rx_header.Identifier;
+		data_v =data;
 
-		if(rx_ID.header.data_ID==7){
-			pingcount++;
+		if(rx_ID.header.data_ID==1){
+
 			 HAL_GPIO_TogglePin(LED_Red_GPIO_Port, LED_Red_Pin);
-			 CAN_ID_h hdr8 = {.raw =0};
-			 hdr8.header.src =2;
-			 hdr8.header.dest =1;
-			 hdr8.header.data_ID =8;
-			 RC_CAN_send(hfdcan, hdr8);
+//			 CAN_ID_h hdr8 = {.raw =0};
+//			 hdr8.header.src =2;
+//			 hdr8.header.dest =1;
+//			 hdr8.header.data_ID =8;
+//			 RC_CAN_send(hfdcan, hdr8);
 		}
 
 	}
