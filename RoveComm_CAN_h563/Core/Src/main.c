@@ -410,6 +410,12 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
     	RC_CAN_Receive(hfdcan,RxFifo0ITs);
     }
 }
+
+void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload){
+	switch(header.header.data_ID){
+
+	}
+}
 /* USER CODE END 4 */
 
  /* MPU Configuration */
