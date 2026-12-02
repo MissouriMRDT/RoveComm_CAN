@@ -5150,7 +5150,7 @@ LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
  .debug_macro   0x0003162a       0x51 ./Rove_comm/CAN_server.o
  .debug_macro   0x0003167b       0x61 ./Rove_comm/CAN_server.o
 
-.debug_line     0x00000000    0x119bf
+.debug_line     0x00000000    0x119bb
  .debug_line    0x00000000      0xbe0 ./Core/Src/main.o
  .debug_line    0x00000be0      0x9d3 ./Core/Src/stm32h5xx_hal_msp.o
  .debug_line    0x000015b3      0xa2f ./Core/Src/stm32h5xx_it.o
@@ -5166,7 +5166,7 @@ LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
  .debug_line    0x00009566     0x141d ./Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_rcc.o
  .debug_line    0x0000a983     0x2eb5 ./Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_rcc_ex.o
  .debug_line    0x0000d838     0x357b ./Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_uart.o
- .debug_line    0x00010db3      0xc0c ./Rove_comm/CAN_server.o
+ .debug_line    0x00010db3      0xc08 ./Rove_comm/CAN_server.o
 
 .debug_str      0x00000000   0x136ddb
  .debug_str     0x00000000   0x136ddb ./Core/Src/main.o

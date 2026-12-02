@@ -7,11 +7,11 @@ volatile CAN_ID_h rx_ID_v;
 void RC_CAN_init(FDCAN_HandleTypeDef *hfdcan1, uint8_t ID){
 
 	HAL_FDCAN_DeInit(hfdcan1);
-	  hfdcan1->Init.StdFiltersNbr = 0;
-	    hfdcan1->Init.ExtFiltersNbr = 1; // Allocate 1 Extended (29-bit) filter slot
-	    if (HAL_FDCAN_Init(hfdcan1) != HAL_OK)
+	hfdcan1->Init.StdFiltersNbr = 0;
+	hfdcan1->Init.ExtFiltersNbr = 1; // Allocate 1 Extended (29-bit) filter slot
+		if (HAL_FDCAN_Init(hfdcan1) != HAL_OK)
 	    {
-	      Error_Handler();
+			Error_Handler();
 	    }
 
 	FDCAN_FilterTypeDef Filterconfig = {0};
@@ -96,7 +96,11 @@ void RC_CAN_send(FDCAN_HandleTypeDef *hfdcan1,CAN_ID_h header){
 		    }
 }
 
-__weak void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload){}
+__weak void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload)
+{
+	UNUSED(header);
+	UNUSED(payload);
+}
 
 
 void RC_write_blank(uint16_t data_id){}
