@@ -57,7 +57,7 @@ extern "C" {
 void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
-void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload);
+
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/

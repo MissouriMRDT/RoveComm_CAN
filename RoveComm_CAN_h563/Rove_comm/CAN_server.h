@@ -34,7 +34,7 @@ typedef union{
 
 void RC_CAN_init(FDCAN_HandleTypeDef *hfdcan1, uint8_t ID);
 void RC_CAN_send(FDCAN_HandleTypeDef *hfdcan1,CAN_ID_h header);
-void RC_CAN_Receive(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs);
+void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload);
 
 void RC_write_blank(uint16_t data_id);
 // for single

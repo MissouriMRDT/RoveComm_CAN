@@ -2,8 +2,17 @@
 #include "main.h"
 
 volatile CAN_payload_h data_v;
+volatile CAN_ID_h rx_ID_v;
 
 void RC_CAN_init(FDCAN_HandleTypeDef *hfdcan1, uint8_t ID){
+
+	HAL_FDCAN_DeInit(hfdcan1);
+	  hfdcan1->Init.StdFiltersNbr = 0;
+	    hfdcan1->Init.ExtFiltersNbr = 1; // Allocate 1 Extended (29-bit) filter slot
+	    if (HAL_FDCAN_Init(hfdcan1) != HAL_OK)
+	    {
+	      Error_Handler();
+	    }
 
 	FDCAN_FilterTypeDef Filterconfig = {0};
 
@@ -39,6 +48,34 @@ void RC_CAN_init(FDCAN_HandleTypeDef *hfdcan1, uint8_t ID){
 	  }
 }
 
+void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs) {
+
+    if ((RxFifo0ITs & FDCAN_IT_RX_FIFO0_NEW_MESSAGE) != 0U) {
+    	FDCAN_RxHeaderTypeDef rx_header;
+    		CAN_payload_h data;// temp add payload union here
+
+    		if(HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, &rx_header, data.from_uint8) ==HAL_OK){
+    			CAN_ID_h rx_ID;
+    			rx_ID.raw=rx_header.Identifier;
+    			data_v =data;
+    			rx_ID_v =rx_ID;
+    			if(rx_ID.header.data_ID<6){
+    			if(rx_ID.header.data_ID==1){
+
+    				 HAL_GPIO_TogglePin(LED_Red_GPIO_Port, LED_Red_Pin);
+    	//			 CAN_ID_h hdr8 = {.raw =0};
+    	//			 hdr8.header.src =2;
+    	//			 hdr8.header.dest =1;
+    	//			 hdr8.header.data_ID =8;
+    	//			 RC_CAN_send(hfdcan, hdr8);
+    			}}
+    			else{
+
+    				RC_FunctionCallBack(rx_ID, data);
+    			}
+    	}
+    }}
+
 void RC_CAN_send(FDCAN_HandleTypeDef *hfdcan1,CAN_ID_h header){
 	FDCAN_TxHeaderTypeDef hdr = {0};
 	uint8_t dummy_data[4]     = {0};
@@ -59,41 +96,7 @@ void RC_CAN_send(FDCAN_HandleTypeDef *hfdcan1,CAN_ID_h header){
 		    }
 }
 
-void RC_CAN_Receive(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs){
-	FDCAN_RxHeaderTypeDef rx_header;
-	CAN_payload_h data;// temp add payload union here
-
-	if(HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, &rx_header, data.from_uint8) ==HAL_OK){
-		CAN_ID_h rx_ID;
-		rx_ID.raw=rx_header.Identifier;
-		data_v =data;
-		if(rx_ID.header.data_ID<6){
-		if(rx_ID.header.data_ID==1){
-
-			 HAL_GPIO_TogglePin(LED_Red_GPIO_Port, LED_Red_Pin);
-//			 CAN_ID_h hdr8 = {.raw =0};
-//			 hdr8.header.src =2;
-//			 hdr8.header.dest =1;
-//			 hdr8.header.data_ID =8;
-//			 RC_CAN_send(hfdcan, hdr8);
-		}}
-		else{
-			RC_FunctionCallBack(rx_ID, data);
-		}
-
-
-//		TODO ADD THIS TO main.c AND main.h WHEN IMPLEMENTING
-//		--main.h
-//		void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload);
-//		--main.c
-//		void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload){
-//			switch(header.header.data_ID){
-//
-//			}
-//		}
-	}
-}
-
+__weak void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload){}
 
 
 void RC_write_blank(uint16_t data_id){}
