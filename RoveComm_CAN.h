@@ -1,5 +1,5 @@
-#ifndef CAN_server_H
-#define CAN_server_H
+#ifndef RoveComm_CAN_H
+#define RoveComm_CAN_H
 
 #include <stdint.h>
 #include <stddef.h>

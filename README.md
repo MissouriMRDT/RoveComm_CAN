@@ -17,7 +17,7 @@ For RoveComm over CANbus protocol
 ## CubeIDE main.c
 ```c
 /* USER CODE BEGIN Includes */
-#include "CAN_server.h"
+#include "RoveComm_CAN.h"
 /* USER CODE END Includes */
 
 /* USER CODE BEGIN 2 */
