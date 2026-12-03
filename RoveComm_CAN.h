@@ -2,9 +2,7 @@
 #define RoveComm_CAN_H
 
 #include <stdint.h>
-#include <stddef.h>
-#include "stm32h5xx_hal.h"
-#include "stm32h5xx_nucleo.h"
+#include "fdcan.h"
 
 #define CAN_maxpayload 8
 
