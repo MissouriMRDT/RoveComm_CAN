@@ -21,7 +21,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "CAN_server.h"
+//#include "CAN_server.h"
+#include "RC_CAN_UI.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -399,8 +400,8 @@ static void MX_GPIO_Init(void)
 /* USER CODE BEGIN 4 */
 
 
-void RC_UserFunctionCallBack(CAN_ID_h header, CAN_payload_h payload){
-	switch(header.header.data_ID){
+void RC_UserFunctionCallBack(RC_header_t header, CAN_payload_h payload){
+	switch(header.Data_ID){
 	case 7:{
 		HAL_GPIO_TogglePin(LED_Green_GPIO_Port, LED_Green_Pin);
 		break;}

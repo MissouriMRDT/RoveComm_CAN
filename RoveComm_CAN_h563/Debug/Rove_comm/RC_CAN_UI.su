@@ -17,5 +17,5 @@
 ../Rove_comm/RC_CAN_UI.c:24:6:RC_write_float_arr	16	static
 ../Rove_comm/RC_CAN_UI.c:25:6:RC_write_double_arr	16	static
 ../Rove_comm/RC_CAN_UI.c:26:6:RC_write_char_arr	16	static
-../Rove_comm/RC_CAN_UI.c:29:6:RC_FunctionCallBack	80	static
-../Rove_comm/RC_CAN_UI.c:52:13:RC_UserFunctionCallBack	16	static
+../Rove_comm/RC_CAN_UI.c:29:6:RC_FunctionCallBack	104	static
+../Rove_comm/RC_CAN_UI.c:56:13:RC_UserFunctionCallBack	16	static

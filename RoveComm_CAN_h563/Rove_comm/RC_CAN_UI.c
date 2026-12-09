@@ -32,6 +32,7 @@ void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload){
     			switch(header.header.data_ID){
     			case 1:{
     				HAL_GPIO_TogglePin(LED_Red_GPIO_Port, LED_Red_Pin);
+    				RC_CAN_send(1,2,header.header.length,header.header.type,payload);
     				//add ping respond
     				break;}
     			case 3:{
@@ -43,13 +44,16 @@ void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload){
 
     			}}
     			else{
-
-    				RC_UserFunctionCallBack(header,payload);
+    				RC_header_t hdr ={0};
+    				hdr.Count=header.header.length;
+    				hdr.Data_ID=header.header.data_ID;
+    				hdr.Data_type=header.header.type;
+    				RC_UserFunctionCallBack(hdr,payload);
     			}
 
 }
 
-__weak void RC_UserFunctionCallBack(CAN_ID_h header, CAN_payload_h payload){
+__weak void RC_UserFunctionCallBack(RC_header_t header, CAN_payload_h payload){
 	UNUSED(header);
 	UNUSED(payload);
 }

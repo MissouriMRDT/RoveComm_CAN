@@ -5,6 +5,12 @@
 #include <stddef.h>
 
 
+typedef struct {
+    uint16_t Data_ID;
+    uint16_t Count;
+    uint8_t  Data_type;
+} RC_header_t;
+
 void RC_write_blank(uint16_t data_id);
 // for single
 void RC_write_u8(uint16_t data_id, uint8_t data);
@@ -27,6 +33,6 @@ void RC_write_float_arr(uint16_t data_id, uint16_t data_length, float data[]);
 void RC_write_double_arr(uint16_t data_id, uint16_t data_length, double data[]);
 void RC_write_char_arr(uint16_t data_id, uint16_t data_length, char data[]);
 
-void RC_UserFunctionCallBack(CAN_ID_h header, CAN_payload_h payload);
+void RC_UserFunctionCallBack(RC_header_t header, CAN_payload_h payload);
 
 #endif

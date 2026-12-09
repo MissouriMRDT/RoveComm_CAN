@@ -30,7 +30,8 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Drivers/BSP/STM32H5xx_Nucleo/stm32h5xx_nucleo.h \
  ../Core/Inc/stm32h5xx_nucleo_conf.h \
  ../Drivers/BSP/STM32H5xx_Nucleo/stm32h5xx_nucleo_errno.h \
- C:/Users/evanh/Documents/RoveComm_STM32_CAN/RoveComm_CAN_h563/Rove_comm/CAN_server.h
+ C:/Users/evanh/Documents/RoveComm_STM32_CAN/RoveComm_CAN_h563/Rove_comm/CAN_server.h \
+ C:/Users/evanh/Documents/RoveComm_STM32_CAN/RoveComm_CAN_h563/Rove_comm/RC_CAN_UI.h
 ../Core/Inc/main.h:
 ../Drivers/STM32H5xx_HAL_Driver/Inc/stm32h5xx_hal.h:
 ../Core/Inc/stm32h5xx_hal_conf.h:
@@ -64,3 +65,4 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../Core/Inc/stm32h5xx_nucleo_conf.h:
 ../Drivers/BSP/STM32H5xx_Nucleo/stm32h5xx_nucleo_errno.h:
 C:/Users/evanh/Documents/RoveComm_STM32_CAN/RoveComm_CAN_h563/Rove_comm/CAN_server.h:
+C:/Users/evanh/Documents/RoveComm_STM32_CAN/RoveComm_CAN_h563/Rove_comm/RC_CAN_UI.h:

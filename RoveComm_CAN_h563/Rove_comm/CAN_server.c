@@ -86,10 +86,10 @@ void RC_CAN_send(uint8_t dest, uint16_t data_ID, uint8_t length, uint8_t data_Ty
 		hdr.Identifier = header.raw & 0x1FFFFFFFU;
 		hdr.IdType = FDCAN_EXTENDED_ID;
 		hdr.TxFrameType = FDCAN_DATA_FRAME;
-		hdr.DataLength = FDCAN_DLC_BYTES_8; //check for closest length
+		hdr.DataLength = FDCAN_DLC_BYTES_64; //check for closest length
 		hdr.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
 		hdr.BitRateSwitch = FDCAN_BRS_OFF;
-		hdr.FDFormat = FDCAN_CLASSIC_CAN;  //TODO replace once new chips in
+		hdr.FDFormat = FDCAN_FD_CAN;  //TODO replace once new chips in
 		hdr.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
 		hdr.MessageMarker = 0;
 

@@ -18,4 +18,4 @@
 ../Rove_comm/RC_CAN_UI.c:25:6:RC_write_double_arr	1
 ../Rove_comm/RC_CAN_UI.c:26:6:RC_write_char_arr	1
 ../Rove_comm/RC_CAN_UI.c:29:6:RC_FunctionCallBack	5
-../Rove_comm/RC_CAN_UI.c:52:13:RC_UserFunctionCallBack	1
+../Rove_comm/RC_CAN_UI.c:56:13:RC_UserFunctionCallBack	1
