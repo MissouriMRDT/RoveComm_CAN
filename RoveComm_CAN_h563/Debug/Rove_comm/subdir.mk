@@ -5,13 +5,16 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../Rove_comm/CAN_server.c 
+../Rove_comm/CAN_server.c \
+../Rove_comm/RC_CAN_UI.c 
 
 OBJS += \
-./Rove_comm/CAN_server.o 
+./Rove_comm/CAN_server.o \
+./Rove_comm/RC_CAN_UI.o 
 
 C_DEPS += \
-./Rove_comm/CAN_server.d 
+./Rove_comm/CAN_server.d \
+./Rove_comm/RC_CAN_UI.d 
 
 
 # Each subdirectory must supply rules for building sources it contributes
@@ -21,7 +24,7 @@ Rove_comm/%.o Rove_comm/%.su Rove_comm/%.cyclo: ../Rove_comm/%.c Rove_comm/subdi
 clean: clean-Rove_comm
 
 clean-Rove_comm:
-	-$(RM) ./Rove_comm/CAN_server.cyclo ./Rove_comm/CAN_server.d ./Rove_comm/CAN_server.o ./Rove_comm/CAN_server.su
+	-$(RM) ./Rove_comm/CAN_server.cyclo ./Rove_comm/CAN_server.d ./Rove_comm/CAN_server.o ./Rove_comm/CAN_server.su ./Rove_comm/RC_CAN_UI.cyclo ./Rove_comm/RC_CAN_UI.d ./Rove_comm/RC_CAN_UI.o ./Rove_comm/RC_CAN_UI.su
 
 .PHONY: clean-Rove_comm
 
