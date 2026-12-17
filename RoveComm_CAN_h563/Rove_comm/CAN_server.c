@@ -1,5 +1,6 @@
 #include "CAN_server.h"
 #include "main.h"
+#include <string.h>
 
 //debug
 volatile CAN_payload_h data_v;
@@ -9,6 +10,12 @@ volatile CAN_ID_h rx_ID_v;
 FDCAN_HandleTypeDef *hfdcan;
 uint8_t CAN_ID;
 uint8_t subscribers[6];
+
+
+static CAN_QueItem CAN_TX_BUF_ITEMS[CAN_TX_BUF_SIZE];
+static volatile uint8_t TX_head =0;
+static volatile uint8_t TX_tail =0;
+volatile uint32_t lostPackets =0;
 
 void RC_CAN_init(FDCAN_HandleTypeDef *hfdcan1, uint8_t ID){
 
@@ -51,6 +58,10 @@ void RC_CAN_init(FDCAN_HandleTypeDef *hfdcan1, uint8_t ID){
 		Error_Handler();
 	}
 
+	HAL_FDCAN_ActivateNotification(hfdcan,
+	                               FDCAN_IT_TX_COMPLETE,
+	                               FDCAN_TX_BUFFER0 | FDCAN_TX_BUFFER1 | FDCAN_TX_BUFFER2);
+
 	if (HAL_FDCAN_Start(hfdcan1) != HAL_OK)
 	  {
 	      Error_Handler();
@@ -73,6 +84,59 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
     	}
     }}
 
+static void CAN_TX_BUF_drain(){
+	while((TX_tail != TX_head) && (HAL_FDCAN_GetTxFifoFreeLevel(hfdcan) > 0U)){
+		CAN_QueItem *item = &CAN_TX_BUF_ITEMS[TX_tail];
+		if(HAL_FDCAN_AddMessageToTxFifoQ(hfdcan, &item->header,item->payload) == HAL_OK){
+			TX_tail = (TX_tail + 1U) & CAN_TX_BUF_MASK;
+		}
+		else{
+			break;
+			//add error handler
+		}
+	}
+}
+
+//uint32_t primask = __get_PRIMASK();
+//    __disable_irq();
+//__set_PRIMASK(primask);
+
+static void CAN_TX_BUF_load(FDCAN_TxHeaderTypeDef hdr, uint8_t *data){
+	uint32_t primask = __get_PRIMASK();
+	__disable_irq();
+
+	if((TX_tail == TX_head) && (HAL_FDCAN_GetTxFifoFreeLevel(hfdcan) > 0U)){
+		if(HAL_FDCAN_AddMessageToTxFifoQ(hfdcan, &hdr, data) != HAL_OK){
+			//for debug and error handler
+		}
+		__set_PRIMASK(primask);
+		return;
+
+	}
+
+	uint8_t TX_next = (TX_head + 1U) & CAN_TX_BUF_MASK;
+
+	if(TX_next == TX_tail){
+		lostPackets ++;
+		__set_PRIMASK(primask);
+		return;
+	}
+
+	CAN_TX_BUF_ITEMS[TX_head].header = hdr;
+	memcpy(CAN_TX_BUF_ITEMS[TX_head].payload, data, sizeof(CAN_TX_BUF_ITEMS[TX_head].payload));
+	TX_head = TX_next;
+
+	CAN_TX_BUF_drain();
+
+	__set_PRIMASK(primask);
+
+
+}
+
+void HAL_FDCAN_TxBufferCompleteCallback(FDCAN_HandleTypeDef *hfdcan, uint32_t BufferIndexes){
+	CAN_TX_BUF_drain();
+}
+
 void RC_CAN_send(uint8_t dest, uint16_t data_ID, uint8_t length, uint8_t data_Type, CAN_payload_h payload){
 	FDCAN_TxHeaderTypeDef hdr = {0};
 	CAN_ID_h header = {.raw =0};
@@ -93,10 +157,7 @@ void RC_CAN_send(uint8_t dest, uint16_t data_ID, uint8_t length, uint8_t data_Ty
 		hdr.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
 		hdr.MessageMarker = 0;
 
-		if (HAL_FDCAN_AddMessageToTxFifoQ(hfdcan, &hdr, payload.from_uint8) != HAL_OK) {
-
-		        Error_Handler();
-		    }
+		CAN_TX_BUF_load(hdr,payload.from_uint8);
 }
 
 __weak void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload)

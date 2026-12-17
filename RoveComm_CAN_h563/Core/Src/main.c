@@ -457,10 +457,13 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 
   if (htim->Instance == TIM7)
   {
-	  RC_write_u8(8,88);
-	  RC_write_8(9,-20);
-	  uint8_t arr8[3]={20,30,40};
-	  RC_write_u8_arr(10,3,arr8);
+	  uint32_t data = 110000;
+	  RC_write_u32(7,data);
+	  RC_write_u32(8,data);
+//	  RC_write_u32(9,data);
+//	  RC_write_u32(10,data);
+//	  RC_write_u32(11,data);
+
   }
 }
 /* USER CODE END 4 */
