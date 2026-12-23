@@ -79,7 +79,7 @@ def insert_enums(board):
             output = ""
             for value in enums[enum]:
                 print(value)
-                output += f"{value.upper() + ','}"
+                output += f"{board.upper() + '_' + value.upper() + ','}"
             output = output[:-1] #Removing "," from the last element of the enum
             this.header_file.write(f"{output + '};'} \n")
 
