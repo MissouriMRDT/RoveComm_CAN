@@ -16,21 +16,5 @@ For RoveComm over CANbus protocol
 
 ## CubeIDE main.c
 ```c
-/* USER CODE BEGIN Includes */
-#include "RoveComm_CAN.h"
-/* USER CODE END Includes */
-
-/* USER CODE BEGIN 2 */
-RC_CAN_init(&hfdcan1, 2);
-/* USER CODE END 2 */
-
-/* USER CODE BEGIN 4 */
-
-void RC_FunctionCallBack(CAN_ID_h header, CAN_payload_h payload) {
-  switch (header.header.data_ID) {
-
-  }
-}
-/* USER CODE END 4 */
 
 ```
