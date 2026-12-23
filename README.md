@@ -1,5 +1,5 @@
 # RoveComm_CAN
-For RoveComm over CANbus protocol
+Protocol for sending and receiving RoveComm packets over CANbus for STM32 microcontrollers.
 
 ## Classic CAN Configuration on CubeMX
 - **Clock frequency:** 100 MHz
@@ -14,54 +14,39 @@ For RoveComm over CANbus protocol
 - **Nominal Baud Rate:** 500000 bit/s
 - **FDCAN1 interrupt 0:** enabled
 
-## CubeIDE main.c
-```c
-/**
- * @file app_main.c
- * @author <YOUR_NAME>
- * @brief <BRIEF_FILE_DESCRIPTION>
- * @version 2027_Rev1
- * @date 2026-12-01
- *
- * @copyright Copyright (c) 2026
- *
- */
+## Packet Structure
+A RoveComm CAN packet header is 19 bits long:
 
+| Field       | Size    | Description                                                  |
+| :---------- | ------- | ------------------------------------------------------------ |
+| Source      |    4    | CAN ID of the source Node                                    |
+| Destination |    4    | CAN ID of the destination Node                               |
+| dataID      |   10    | A number indicating the purpose of this packet               |
+| dataType    |    4    | An enum representing the type of the packet's data           |
+| dataCount   |    7    | How many elements in this packet's data array                |
+
+## Methods
+| Method             | Description                                                                                |
+| :----------------- | ------------------------------------------------------------------------------------------ |
+| RC_Init            | Initialize RoveComm with FDCAN handler (hfdcan1) and the board's CAN ID from the manifest. |
+| RC_Write           | Send a RoveComm packet to all subscribers on the CAN network.                              |
+| RC_WriteTo         | Send a RoveComm packet to a specific CAN ID on the CAN network.                            |
+| RC_ReceiveCallback | Callback that is called when a RoveComm packet is received on the Node.                    |
+
+## Example Implementation
+app_main.c
+```c
 /* ========================================================================== */
 /*  Includes                                                                  */
 /* ========================================================================== */
 #include "APP_main.h"
-#include "../../Libs/RoveComm/RoveComm.h"
-#include "Heartbeat.h"
+#include "../../Libs/RoveComm/RoveComm.h" // Required for RoveComm
 #include "app_config.h"
 #include "peripherals.h"
 
-/* ========================================================================== */
-/*  Static Variables                                                          */
-/* ========================================================================== */
-static volatile uint8_t control_flag = 0;
-static uint8_t control_divider = 0;
-static volatile uint8_t telemetry_flag = 0;
-static uint8_t telemetry_divider = 0;
-static volatile uint8_t heartbeat_flag = 0;
-static uint8_t heartbeat_divider = 0;
-static volatile uint8_t watchdog_time_to_starve = WATCHDOG_TIMEOUT_MS;
-
-static heartbeat_t app_heartbeat;
-
-static RC_CORE_BOARD_GIMBALPOSITION_DATA_TYPE gimbal_posiitions[RC_CORE_BOARD_GIMBALPOSITION_DATA_COUNT];
-
-/* ========================================================================== */
-/*  Private Functions                                                         */
-/* ========================================================================== */
-/**
- * @brief Send control commands to hardware.
- *
- */
-static void perform_controls()
-{
-
-} /* perform_controls() */
+/* RC_ReceiveCallback updates this array with new control data. Controls are applied separately in APP_loop.
+   Always keep callbacks short by just updating control variables, do the data processing separately! */
+static int16_t gimbal_positions[RC_CORE_BOARD_GIMBALPOSITION_DATA_COUNT];
 
 /**
  * @brief Send telemetry over RoveComm to all subscribers.
@@ -69,23 +54,12 @@ static void perform_controls()
  */
 static void send_telemetry()
 {
-    uint8_t gimbal_positions[RC_CORE_BOARD_GIMBALPOSITION_DATA_COUNT] = {90, 95, 30, 35, 60, 65};
-    RC_Write_ui8(RC_CORE_BOARD_GIMBALPOSITION_DATA_ID, gimbal_positions, RC_CORE_BOARD_GIMBALPOSITION_DATA_COUNT);
+  /* Send gimbal positions as telemetry. Look at Libs/RoveComm/api/rc_api.c for function definitions.
+     Make sure to use the correct RC_Write type. ui16 is for unsigned 16-bit integers, for example. */
+    RC_Write_ui16(RC_CORE_BOARD_GIMBALPOSITION_DATA_ID,
+                 (RC_CORE_BOARD_GIMBALPOSITION_DATA_TYPE*)gimbal_positions,
+                  RC_CORE_BOARD_GIMBALPOSITION_DATA_COUNT);
 } /* send_telemetry() */
-
-/**
- * @brief Emergency stop, return system to a known safe state.
- *
- */
-static void emergency_stop()
-{
-
-} /* emergency_stop() */
-
-
-/* ========================================================================== */
-/*  Public Functions                                                          */
-/* ========================================================================== */
 
 /**
  * @brief Initializes application software. Called once before while(1) loop in main.c.
@@ -93,82 +67,9 @@ static void emergency_stop()
  */
 void APP_init()
 {
-    HAL_TIM_Base_Start_IT(MAIN_TIM_HANDLE); // Start main timer loop
-    RC_Init(ROVECOMM_FDCAN_HANDLE, RC_CORE_BOARD_CAN_ID); // Replace with your CAN ID in RoveCommManifest.h
-
-    // Heartbeat_init(&app_heartbeat, );
+    // Replace with your board's CAN ID in RoveCommManifest.h
+    RC_Init(ROVECOMM_FDCAN_HANDLE, RC_CORE_BOARD_CAN_ID);
 } /* APP_init() */
-
-/**
- * @brief main application processing. Called in main.c while(1) loop continuously.
- *
- */
-void APP_loop()
-{
-
-    if (control_flag)
-    {
-        control_flag = 0;
-        perform_controls();
-    }
-
-    if (telemetry_flag)
-    {
-        telemetry_flag = 0;
-        send_telemetry();
-    }
-
-#if (HEARTBEAT_ENABLED)
-    if (heartbeat_flag)
-    {
-        heartbeat_flag = 0;
-        /* Blink Heartbeat LED */
-        Heartbeat_update(&app_heartbeat);
-    }
-#endif
-
-#if (WATCHDOG_ENABLED)
-    if (watchdog_time_to_starve <= 0)
-    {
-        /* Watchdog starved to death! */
-        emergency_stop();
-    }
-#endif
-
-} /* APP_loop() */
-
-
-/* ========================================================================== */
-/*  Callbacks                                                                 */
-/* ========================================================================== */
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
-{
-    if (MAIN_TIM_HANDLE == htim)
-    {
-        control_divider++;
-        if (control_divider >= (CONTROL_PERIOD_MS / MAIN_PERIOD_MS))
-        {
-            control_divider = 0;
-            control_flag = 1;
-        }
-
-        telemetry_divider++;
-        if (telemetry_divider >= (TELEMETRY_PERIOD_MS / MAIN_PERIOD_MS))
-        {
-            telemetry_divider = 0;
-            telemetry_flag = 1;
-        }
-
-        heartbeat_divider++;
-        if (heartbeat_divider >= (HEARTBEAT_PERIOD_MS / MAIN_PERIOD_MS))
-        {
-            heartbeat_divider = 0;
-            heartbeat_flag = 1;
-        }
-
-        watchdog_time_to_starve -= MAIN_PERIOD_MS; /* Watchdog gets more hungry */
-    }
-} /* HAL_TIM_PeriodElapsedCallback() */
 
 /**
  * @brief RoveComm CAN receive callback. Processes incoming data from RoveComm.
@@ -178,13 +79,27 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
  */
 void RC_ReceiveCallback(RC_Header_t header, RC_Payload_t payload)
 {
+    // Declared as static volatile int32_t watchdog_time_to_starve;
     watchdog_time_to_starve = WATCHDOG_TIMEOUT_MS; /* Feed watchdog */
 
     switch (header.data_id)
     {
         case RC_CORE_BOARD_GIMBALINCREMENT_DATA_ID:
-            int8_t left_pan_increment = payload.from_int8[0];
+            for (int i=0; i < RC_CORE_BOARD_GIMBALPOSITION_DATA_COUNT; i++)
+            {
+                // Only update control variables, keep callbacks short!
+                // Don't control hardware in callbacks!
+                gimbal_positions[i] += payload.from_int8[i];
+                if (gimbal_positions[i] < 0) gimbal_positions[i] = 0;
+                else if (gimbal_positions[i] > 360) gimbal_positions[i] = 360;
+            }
             break;
     }
-} /* RC_FunctionCallBack */
+} /* RC_ReceiveCallback */
 ```
+
+## Updating RoveComm Submodule
+When the manifest gets updated, make sure to run this command to get the changes:
+Update: `git submodule update --init --recursive`
+Change directory to RoveComm submodule: `cd RoveNode_Project/Libs/RoveComm`
+Fetch and pull new changes to RoveComm: `git fetch && git pull`
